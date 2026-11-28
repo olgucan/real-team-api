@@ -6,6 +6,7 @@ import {
   OneToMany,
 } from 'typeorm';
 import { TeamMember } from 'src/team-members/entities/team-member.entity';
+import { Task } from 'src/tasks/entities/task.entity';
 
 @Entity()
 export class User {
@@ -28,4 +29,10 @@ export class User {
 
   @OneToMany(() => TeamMember, (member) => member.user)
   teamMemberships: TeamMember[];
+
+  @OneToOne(() => Task, (user) => user.createdBy, { onDelete: 'CASCADE' })
+  taskCreatedBy: Task;
+
+  @OneToOne(() => Task, (user) => user.assignedTo, { onDelete: 'CASCADE' })
+  taskAssignedTo: Task;
 }
