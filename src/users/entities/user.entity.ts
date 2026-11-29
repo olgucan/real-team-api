@@ -30,9 +30,9 @@ export class User {
   @OneToMany(() => TeamMember, (member) => member.user)
   teamMemberships: TeamMember[];
 
-  @OneToOne(() => Task, (user) => user.createdBy, { onDelete: 'CASCADE' })
-  taskCreatedBy: Task;
+  @OneToMany(() => Task, (user) => user.createdBy)
+  createdTasks: Task[];
 
-  @OneToOne(() => Task, (user) => user.assignedTo, { onDelete: 'CASCADE' })
-  taskAssignedTo: Task;
+  @OneToMany(() => Task, (user) => user.assignedTo)
+  assignedTasks: Task[];
 }

@@ -9,5 +9,6 @@ import { Task } from 'src/tasks/entities/task.entity';
   controllers: [ProjectsController],
   providers: [ProjectsService],
   imports: [TypeOrmModule.forFeature([Project, Team, Task])],
+  exports: [],
 })
 export class ProjectsModule {}

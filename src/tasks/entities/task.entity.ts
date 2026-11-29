@@ -5,8 +5,6 @@ import {
   CreateDateColumn,
   ManyToOne,
   UpdateDateColumn,
-  OneToOne,
-  JoinColumn,
 } from 'typeorm';
 import { Project } from 'src/projects/entities/project.entity';
 import { STATUS, PRIORITY } from '../enums';
@@ -27,8 +25,8 @@ export class Task {
   @Column({ type: 'enum', enum: PRIORITY, default: PRIORITY.LOW })
   priority: PRIORITY;
 
-  @CreateDateColumn()
-  dueDate: Date;
+  @Column({ type: 'timestamptz', nullable: true })
+  dueDate: Date | null;
 
   @CreateDateColumn()
   createdAt: Date;
@@ -39,11 +37,9 @@ export class Task {
   @ManyToOne(() => Project, (project) => project.tasks)
   project: Project;
 
-  @OneToOne(() => User, (user) => user.taskCreatedBy, { onDelete: 'CASCADE' })
-  @JoinColumn()
+  @ManyToOne(() => User, (user) => user.createdTasks)
   createdBy: User;
 
-  @OneToOne(() => User, (user) => user.taskAssignedTo, { onDelete: 'CASCADE' })
-  @JoinColumn()
-  assignedTo: User;
+  @ManyToOne(() => User, (user) => user.assignedTasks, { nullable: true })
+  assignedTo: User | null;
 }
