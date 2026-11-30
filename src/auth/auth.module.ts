@@ -11,7 +11,7 @@ import type { StringValue } from 'ms';
   imports: [
     UsersModule,
     JwtModule.registerAsync({
-      //global: true,
+      global: true,
       inject: [ConfigService],
       useFactory: (configService: ConfigService) => ({
         secret: configService.getOrThrow<string>('JWT_SECRET'),
