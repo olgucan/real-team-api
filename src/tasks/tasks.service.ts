@@ -1,10 +1,15 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import {
+  ForbiddenException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 import { Task } from './entities/task.entity';
 import { User } from 'src/users/entities/user.entity';
 import { Repository } from 'typeorm';
 import { Project } from 'src/projects/entities/project.entity';
 import { InjectRepository } from '@nestjs/typeorm';
 import { CreateTaskDto } from './dto/create-task.dto';
+import { TeamMember } from 'src/team-members/entities/team-member.entity';
 @Injectable()
 export class TasksService {
   constructor(
@@ -14,6 +19,8 @@ export class TasksService {
     private readonly userRepository: Repository<User>,
     @InjectRepository(Project)
     private readonly projectRepository: Repository<Project>,
+    @InjectRepository(TeamMember)
+    private readonly teamMemberRepository: Repository<TeamMember>,
   ) {}
   async create(createTaskDto: CreateTaskDto, createdById: number) {
     let assignedUser: User | null = null;
@@ -21,9 +28,21 @@ export class TasksService {
       where: {
         id: createTaskDto.projectId,
       },
+      relations: { team: true },
     });
     if (!project) {
       throw new NotFoundException('no project');
+    }
+    const isProjectBelongtoMember = await this.teamMemberRepository.findOne({
+      where: {
+        team: {
+          id: project.team.id,
+        },
+        user: { id: createdById },
+      },
+    });
+    if (!isProjectBelongtoMember) {
+      throw new ForbiddenException('You are not a member of this team');
     }
     const createdByUser = await this.userRepository.findOne({
       where: { id: createdById },
