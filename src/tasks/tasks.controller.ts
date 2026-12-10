@@ -1,6 +1,7 @@
 import {
   Body,
   Controller,
+  Get,
   Param,
   ParseIntPipe,
   Post,
@@ -28,5 +29,11 @@ export class TasksController {
   createTask(@Body() dto: CreateTaskDto, @Req() req: AuthenticatedRequest) {
     const userId = req.user.sub;
     return this.tasksService.create(dto, userId);
+  }
+  @ApiBearerAuth()
+  @Get()
+  @UseGuards(AuthGuard)
+  getAllTasks() {
+    return this.tasksService.findAll();
   }
 }

@@ -57,6 +57,21 @@ export class TasksService {
       if (!assignedUser) {
         throw new NotFoundException('Assigned user not found');
       }
+      const isAssigneeIntheTeam = await this.teamMemberRepository.findOne({
+        where: {
+          team: {
+            id: project.team.id,
+          },
+          user: {
+            id: assignedUser?.id,
+          },
+        },
+      });
+      if (!isAssigneeIntheTeam) {
+        throw new ForbiddenException(
+          'This user cannot have access in this project',
+        );
+      }
     }
 
     const task = this.taskRepository.create({
@@ -69,5 +84,8 @@ export class TasksService {
       project: project,
     });
     return this.taskRepository.save(task);
+  }
+  async findAll() {
+    return this.taskRepository.find();
   }
 }
